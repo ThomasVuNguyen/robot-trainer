@@ -1,0 +1,109 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot-trainer"
+version = "0.1.0"
+description = "Customizable robot training platform with MuJoCo simulation and Pico deployment"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Robot Trainer Contributors"}
+]
+keywords = ["robotics", "reinforcement-learning", "mujoco", "ppo", "embedded"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Physics simulation
+    "mujoco>=3.0.0",
+    
+    # RL environment interface
+    "gymnasium>=0.29.0",
+    
+    # Neural networks
+    "torch>=2.0.0",
+    
+    # Web dashboard
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.23.0",
+    "websockets>=11.0",
+    
+    # Configuration
+    "pyyaml>=6.0",
+    
+    # Numerical computing
+    "numpy>=1.24.0",
+    
+    # Model export
+    "onnx>=1.14.0",
+    "onnxruntime>=1.15.0",
+    
+    # Video encoding
+    "opencv-python>=4.8.0",
+    
+    # Utilities
+    "tqdm>=4.65.0",
+    "tensorboard>=2.13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.3.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.3.0",
+    "ruff>=0.0.270",
+    "mypy>=1.3.0",
+]
+
+tflite = [
+    # For TFLite conversion (optional, requires TensorFlow)
+    "tensorflow>=2.13.0",
+    "tf2onnx>=1.14.0",
+]
+
+[project.scripts]
+train = "robot_trainer.train:main"
+build-robot = "robot_trainer.build_robot:main"
+export-model = "robot_trainer.export_model:main"
+
+[project.urls]
+Homepage = "https://github.com/robot-trainer/robot-trainer"
+Documentation = "https://github.com/robot-trainer/robot-trainer#readme"
+Repository = "https://github.com/robot-trainer/robot-trainer"
+Issues = "https://github.com/robot-trainer/robot-trainer/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"

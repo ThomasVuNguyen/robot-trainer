@@ -1,0 +1,116 @@
+# Flat Ground Environment Configuration
+# Simple flat terrain for initial training
+
+environment:
+  name: "flat_ground"
+  description: "Flat floor for basic walking training"
+  
+  # ─────────────────────────────────────────────────────────────────
+  # TERRAIN
+  # ─────────────────────────────────────────────────────────────────
+  
+  terrain:
+    type: "plane"
+    size: [20, 20]  # meters
+    friction: 1.0
+    color: [0.3, 0.3, 0.3, 1.0]
+    
+  # ─────────────────────────────────────────────────────────────────
+  # PHYSICS
+  # ─────────────────────────────────────────────────────────────────
+    
+  physics:
+    timestep: 0.002  # 500 Hz simulation
+    gravity: [0, 0, -9.81]
+    
+  # Optional obstacles (empty for flat ground)
+  obstacles: []
+  
+  # ─────────────────────────────────────────────────────────────────
+  # REWARD FUNCTION
+  # Composable reward components with weights
+  # ─────────────────────────────────────────────────────────────────
+  
+  rewards:
+    forward_velocity:
+      weight: 3.0  # Increased to encourage walking over standing still
+      target_velocity: 0.5  # m/s target forward speed
+      direction: [0, 1, 0]  # Forward is +Y
+      
+    upright_bonus:
+      weight: 0.3
+      reference_link: "pelvis"
+      target_up: [0, 0, 1]  # Z-up
+      tolerance_deg: 30
+      
+    height_bonus:
+      weight: 0.2
+      reference_link: "pelvis"
+      target_height: 0.55  # meters
+      tolerance: 0.1
+      
+    energy_penalty:
+      weight: -0.001
+      measure: "action_squared"  # Penalize large actions
+      
+    smoothness_penalty:
+      weight: -0.05
+      measure: "action_delta"  # Penalize jerky motions
+      
+    alive_bonus:
+      weight: 0.05
+      # Constant reward for not falling
+      
+    foot_contact_reward:
+      weight: 0.1
+      # Reward for having at least one foot on ground
+      require_one_contact: true
+      
+  # ─────────────────────────────────────────────────────────────────
+  # TERMINATION CONDITIONS
+  # ─────────────────────────────────────────────────────────────────
+      
+  termination:
+    # Episode ends if pelvis falls below threshold
+    fall_height: 0.2  # meters
+    reference_link: "pelvis"
+    
+    # Maximum episode length
+    max_steps: 1000
+    
+    # End if robot tips too far
+    max_tilt_deg: 60
+    
+  # ─────────────────────────────────────────────────────────────────
+  # RESET CONDITIONS
+  # ─────────────────────────────────────────────────────────────────
+    
+  reset:
+    # Randomize initial position slightly
+    position_noise: 0.0
+    velocity_noise: 0.0
+    joint_noise: 0.02  # radians
+    
+  # ─────────────────────────────────────────────────────────────────
+  # DOMAIN RANDOMIZATION
+  # For sim-to-real transfer
+  # ─────────────────────────────────────────────────────────────────
+    
+  domain_randomization:
+    enabled: false
+    
+    # Randomize friction
+    friction_range: [0.7, 1.3]
+    
+    # Randomize link masses
+    mass_scale_range: [0.9, 1.1]
+    
+    # Add sensor noise
+    sensor_noise_scale: 1.0
+    
+    # Randomize actuator strength
+    actuator_strength_range: [0.85, 1.0]
+    
+    # Add random external forces
+    external_force_prob: 0.0  # Probability per step
+    external_force_magnitude: 5.0  # Newtons

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Robot Trainer Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-left">
+            <h1>🤖 Robot Trainer</h1>
+            <span class="version">v0.1.0</span>
+        </div>
+        <div class="header-right">
+            <div class="status">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Left Column: Video + Controls -->
+        <div class="column">
+            <div class="card video-card">
+                <div class="card-header">
+                    <span class="card-title">Live Training View</span>
+                    <div class="card-actions">
+                        <button class="btn btn-icon" id="btn-fullscreen" title="Fullscreen">
+                            ⛶
+                        </button>
+                    </div>
+                </div>
+                <div class="video-container" id="video-container">
+                    <img id="video-feed" src="/video" alt="Training video">
+                    <div id="video-overlay" class="video-overlay">
+                        <div class="video-stats">
+                            <span id="overlay-step">Step: --</span>
+                            <span id="overlay-reward">Reward: --</span>
+                        </div>
+                    </div>
+                    <div id="video-placeholder" class="video-placeholder">
+                        <div class="placeholder-content">
+                            <div class="spinner"></div>
+                            <span>Waiting for video stream...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Training Controls</div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="btn-pause">
+                        ⏸ Pause
+                    </button>
+                    <button class="btn btn-secondary" id="btn-record">
+                        ⏺ Record Episode
+                    </button>
+                    <button class="btn btn-secondary" id="btn-reset">
+                        ↻ Reset Env
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Metrics -->
+        <div class="column">
+            <div class="card">
+                <div class="card-title">Training Progress</div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value" id="metric-step">--</div>
+                        <div class="metric-label">Total Steps</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="metric-episode">--</div>
+                        <div class="metric-label">Episodes</div>
+                    </div>
+                    <div class="metric highlight">
+                        <div class="metric-value" id="metric-reward">--</div>
+                        <div class="metric-label">Mean Reward</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="metric-length">--</div>
+                        <div class="metric-label">Episode Length</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="metric-fps">--</div>
+                        <div class="metric-label">FPS</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="metric-elapsed">--</div>
+                        <div class="metric-label">Elapsed Time</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Reward History</div>
+                <div class="chart-container">
+                    <canvas id="reward-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Training Losses</div>
+                <div class="metrics-row">
+                    <div class="metric-small">
+                        <span class="metric-label">Policy Loss</span>
+                        <span class="metric-value" id="metric-policy-loss">--</span>
+                    </div>
+                    <div class="metric-small">
+                        <span class="metric-label">Value Loss</span>
+                        <span class="metric-value" id="metric-value-loss">--</span>
+                    </div>
+                    <div class="metric-small">
+                        <span class="metric-label">Entropy</span>
+                        <span class="metric-value" id="metric-entropy">--</span>
+                    </div>
+                    <div class="metric-small">
+                        <span class="metric-label">Learning Rate</span>
+                        <span class="metric-value" id="metric-lr">--</span>
+                    </div>
+                </div>
+                <div class="chart-container-small">
+                    <canvas id="loss-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <span>Robot Trainer Dashboard</span>
+        <span>Port 1306</span>
+    </footer>
+
+    <script src="/static/dashboard.js"></script>
+</body>
+
+</html>

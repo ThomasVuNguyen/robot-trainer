@@ -1,0 +1,305 @@
+# Sensor Component Catalog
+# Defines specifications for common Arduino-compatible sensors
+# Each sensor type includes interface details and simulation parameters
+
+sensors:
+  # ─────────────────────────────────────────────────────────────────
+  # INERTIAL MEASUREMENT UNITS (IMU)
+  # ─────────────────────────────────────────────────────────────────
+  
+  mpu6050:
+    name: "MPU6050 6-Axis IMU"
+    description: "Most common and affordable 6-axis IMU"
+    interface: "i2c"
+    i2c_address: 0x68
+    provides:
+      - orientation     # roll, pitch, yaw (computed)
+      - angular_velocity  # gyroscope x, y, z
+      - acceleration    # accelerometer x, y, z
+    obs_dims: 9
+    sample_rate_hz: 1000
+    # Noise characteristics for simulation
+    noise:
+      gyro_noise_std: 0.05      # deg/s
+      accel_noise_std: 0.01     # m/s^2
+      gyro_bias_std: 0.1        # deg/s drift
+    ranges:
+      gyro_dps: [-2000, 2000]   # degrees per second
+      accel_g: [-16, 16]        # g-force
+      
+  mpu9250:
+    name: "MPU9250 9-Axis IMU"
+    description: "9-axis IMU with magnetometer for heading"
+    interface: "i2c"
+    i2c_address: 0x68
+    provides:
+      - orientation
+      - angular_velocity
+      - acceleration
+      - magnetic_field
+    obs_dims: 12
+    sample_rate_hz: 1000
+    noise:
+      gyro_noise_std: 0.04
+      accel_noise_std: 0.008
+      mag_noise_std: 0.5        # uT
+    ranges:
+      gyro_dps: [-2000, 2000]
+      accel_g: [-16, 16]
+      mag_ut: [-4800, 4800]
+      
+  bno055:
+    name: "BNO055 Absolute Orientation Sensor"
+    description: "9-axis with onboard sensor fusion, outputs quaternions"
+    interface: "i2c"
+    i2c_address: 0x28
+    provides:
+      - orientation     # Fused quaternion/euler
+      - angular_velocity
+      - acceleration
+      - gravity_vector
+    obs_dims: 10
+    sample_rate_hz: 100
+    onboard_fusion: true
+    noise:
+      orientation_noise_std: 0.5  # degrees
+      gyro_noise_std: 0.02
+      accel_noise_std: 0.005
+      
+  icm20948:
+    name: "ICM-20948 9-Axis Motion Sensor"
+    description: "Low noise 9-axis IMU, successor to MPU9250"
+    interface: "i2c"
+    i2c_address: 0x68
+    provides:
+      - orientation
+      - angular_velocity
+      - acceleration
+      - magnetic_field
+    obs_dims: 12
+    sample_rate_hz: 1125
+    noise:
+      gyro_noise_std: 0.015
+      accel_noise_std: 0.003
+      mag_noise_std: 0.3
+      
+  # ─────────────────────────────────────────────────────────────────
+  # DISTANCE / RANGE SENSORS
+  # ─────────────────────────────────────────────────────────────────
+  
+  hcsr04:
+    name: "HC-SR04 Ultrasonic Sensor"
+    description: "Common ultrasonic distance sensor"
+    interface: "gpio"
+    pins: ["trigger", "echo"]
+    provides:
+      - distance
+    obs_dims: 1
+    sample_rate_hz: 40
+    range_m: [0.02, 4.0]
+    noise:
+      distance_noise_std: 0.01  # meters
+    beam_angle_deg: 15
+    
+  vl53l0x:
+    name: "VL53L0X Time-of-Flight Sensor"
+    description: "Accurate laser ToF distance sensor"
+    interface: "i2c"
+    i2c_address: 0x29
+    provides:
+      - distance
+    obs_dims: 1
+    sample_rate_hz: 50
+    range_m: [0.03, 2.0]
+    noise:
+      distance_noise_std: 0.005
+    beam_angle_deg: 25
+    
+  vl53l1x:
+    name: "VL53L1X Long Range ToF Sensor"
+    description: "Extended range version of VL53L0X"
+    interface: "i2c"
+    i2c_address: 0x29
+    provides:
+      - distance
+    obs_dims: 1
+    sample_rate_hz: 50
+    range_m: [0.04, 4.0]
+    noise:
+      distance_noise_std: 0.01
+    beam_angle_deg: 27
+    
+  tfluna:
+    name: "TF-Luna LiDAR Sensor"
+    description: "Single-point LiDAR for accurate distance"
+    interface: "uart"
+    baud_rate: 115200
+    provides:
+      - distance
+      - signal_strength
+    obs_dims: 2
+    sample_rate_hz: 250
+    range_m: [0.2, 8.0]
+    noise:
+      distance_noise_std: 0.02
+      
+  sharp_gp2y0a21:
+    name: "Sharp GP2Y0A21 IR Distance Sensor"
+    description: "Analog IR distance sensor"
+    interface: "analog"
+    provides:
+      - distance
+    obs_dims: 1
+    sample_rate_hz: 100
+    range_m: [0.1, 0.8]
+    noise:
+      distance_noise_std: 0.02
+      
+  # ─────────────────────────────────────────────────────────────────
+  # FORCE / TOUCH SENSORS
+  # ─────────────────────────────────────────────────────────────────
+  
+  fsr402:
+    name: "FSR 402 Force Sensitive Resistor"
+    description: "Thin force sensor for ground contact detection"
+    interface: "analog"
+    provides:
+      - force
+      - contact  # Binary threshold
+    obs_dims: 1
+    sample_rate_hz: 500
+    range_n: [0, 100]  # Newtons (approximate)
+    noise:
+      force_noise_std: 0.5
+    contact_threshold: 0.1  # Normalized 0-1
+    
+  loadcell_hx711:
+    name: "Load Cell with HX711 Amplifier"
+    description: "Precision weight/force measurement"
+    interface: "gpio"
+    pins: ["dout", "sck"]
+    provides:
+      - force
+    obs_dims: 1
+    sample_rate_hz: 80
+    range_kg: [0, 5]  # Depends on load cell
+    noise:
+      force_noise_std: 0.01  # kg
+      
+  tactile_button:
+    name: "Tactile Push Button"
+    description: "Simple binary contact sensor"
+    interface: "gpio"
+    pins: ["signal"]
+    provides:
+      - contact
+    obs_dims: 1
+    sample_rate_hz: 1000
+    binary: true
+    
+  capacitive_ttp223:
+    name: "TTP223 Capacitive Touch Sensor"
+    description: "No-press touch detection"
+    interface: "gpio"
+    pins: ["signal"]
+    provides:
+      - contact
+    obs_dims: 1
+    sample_rate_hz: 100
+    binary: true
+    
+  # ─────────────────────────────────────────────────────────────────
+  # POSITION / ROTATION SENSORS
+  # ─────────────────────────────────────────────────────────────────
+  
+  as5600:
+    name: "AS5600 Magnetic Rotary Encoder"
+    description: "12-bit absolute position magnetic encoder"
+    interface: "i2c"
+    i2c_address: 0x36
+    provides:
+      - joint_angle
+    obs_dims: 1
+    sample_rate_hz: 200
+    resolution_bits: 12
+    range_deg: [0, 360]
+    noise:
+      angle_noise_std: 0.2  # degrees
+      
+  potentiometer:
+    name: "Rotary Potentiometer"
+    description: "Analog rotation sensor"
+    interface: "analog"
+    provides:
+      - joint_angle
+    obs_dims: 1
+    sample_rate_hz: 500
+    range_deg: [0, 270]
+    noise:
+      angle_noise_std: 1.0  # degrees
+      
+  rotary_encoder:
+    name: "Incremental Rotary Encoder"
+    description: "Quadrature encoder for wheel rotation"
+    interface: "gpio"
+    pins: ["clk", "dt"]
+    provides:
+      - rotation_count
+      - velocity
+    obs_dims: 2
+    sample_rate_hz: 1000
+    pulses_per_rev: 20
+    
+  # ─────────────────────────────────────────────────────────────────
+  # ENVIRONMENT SENSORS
+  # ─────────────────────────────────────────────────────────────────
+  
+  line_sensor_qre1113:
+    name: "QRE1113 Reflectance Sensor"
+    description: "IR reflectance for line following"
+    interface: "analog"
+    provides:
+      - reflectance
+    obs_dims: 1
+    sample_rate_hz: 500
+    noise:
+      reflectance_noise_std: 0.02
+      
+  photoresistor_ldr:
+    name: "Light Dependent Resistor (LDR)"
+    description: "Analog light level sensor"
+    interface: "analog"
+    provides:
+      - light_level
+    obs_dims: 1
+    sample_rate_hz: 100
+    noise:
+      light_noise_std: 0.05
+      
+  microphone_max9814:
+    name: "MAX9814 Electret Microphone Amplifier"
+    description: "Sound level detection with AGC"
+    interface: "analog"
+    provides:
+      - sound_level
+    obs_dims: 1
+    sample_rate_hz: 8000
+    noise:
+      sound_noise_std: 0.1
+
+# ═══════════════════════════════════════════════════════════════════
+# SIMULATION PARAMETERS
+# ═══════════════════════════════════════════════════════════════════
+
+simulation_defaults:
+  # Sensor update frequency in simulation
+  update_frequency_hz: 100
+  
+  # Add random delays to simulate real sensor timing
+  timing_jitter_ms: 1.0
+  
+  # Apply noise based on sensor specs
+  apply_noise: true
+  
+  # Simulate sensor failure probability (per step)
+  failure_probability: 0.0

@@ -1,0 +1,28 @@
+# Robot Trainer Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core simulation
+mujoco>=3.0.0
+gymnasium>=0.29.0
+
+# Deep learning
+torch>=2.0.0
+numpy>=1.24.0
+
+# Model export
+onnx>=1.14.0
+onnxruntime>=1.15.0
+onnxscript>=0.1.0
+
+# Web dashboard
+fastapi>=0.100.0
+uvicorn>=0.22.0
+websockets>=11.0
+
+# Utilities
+pyyaml>=6.0
+tqdm>=4.65.0
+opencv-python>=4.8.0
+
+# Optional: TensorBoard logging
+tensorboard>=2.13.0

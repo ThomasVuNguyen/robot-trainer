@@ -1,0 +1,167 @@
+# Bipedal Robot Configuration (Lower Body)
+# A human-like robot from waist down with 6 DoF legs
+
+robot:
+  name: "bipedal_lower"
+  description: "Bipedal walking robot - waist down, 6 joints total"
+  
+  # ─────────────────────────────────────────────────────────────────
+  # PHYSICAL STRUCTURE (Links)
+  # ─────────────────────────────────────────────────────────────────
+  
+  links:
+    - id: "pelvis"
+      parent: null  # Root body
+      shape: "box"
+      size: [0.15, 0.08, 0.05]  # width, depth, height (meters)
+      mass: 0.5  # kg
+      color: [0.3, 0.3, 0.8, 1.0]  # RGBA
+      position: [0, 0, 0.55]  # Initial position (world frame)
+      
+    - id: "thigh_right"
+      parent: "pelvis"
+      shape: "capsule"
+      size: [0.03, 0.15]  # radius, half-length
+      mass: 0.2
+      color: [0.4, 0.4, 0.4, 1.0]
+      position: [-0.06, 0, -0.02]  # Relative to parent
+      
+    - id: "shin_right"
+      parent: "thigh_right"
+      shape: "capsule"
+      size: [0.025, 0.15]
+      mass: 0.15
+      color: [0.5, 0.5, 0.5, 1.0]
+      position: [0, 0, -0.17]
+      
+    - id: "foot_right"
+      parent: "shin_right"
+      shape: "box"
+      size: [0.04, 0.10, 0.02]  # width, length, height
+      mass: 0.05
+      color: [0.6, 0.6, 0.6, 1.0]
+      position: [0, 0.02, -0.16]
+      
+    - id: "thigh_left"
+      parent: "pelvis"
+      shape: "capsule"
+      size: [0.03, 0.15]
+      mass: 0.2
+      color: [0.4, 0.4, 0.4, 1.0]
+      position: [0.06, 0, -0.02]
+      
+    - id: "shin_left"
+      parent: "thigh_left"
+      shape: "capsule"
+      size: [0.025, 0.15]
+      mass: 0.15
+      color: [0.5, 0.5, 0.5, 1.0]
+      position: [0, 0, -0.17]
+      
+    - id: "foot_left"
+      parent: "shin_left"
+      shape: "box"
+      size: [0.04, 0.10, 0.02]
+      mass: 0.05
+      color: [0.6, 0.6, 0.6, 1.0]
+      position: [0, 0.02, -0.16]
+  
+  # ─────────────────────────────────────────────────────────────────
+  # SERVOS (Actuated Joints)
+  # ─────────────────────────────────────────────────────────────────
+  
+  servos:
+    # Right leg
+    - id: "hip_right"
+      type: "mg996r"
+      link: "thigh_right"
+      axis: [1, 0, 0]  # Rotation axis (pitch forward/back)
+      channel: 0  # PCA9685 channel
+      angle_range: [-45, 45]  # Degrees (restricted for walking)
+      initial_angle: 0
+      
+    - id: "knee_right"
+      type: "mg996r"
+      link: "shin_right"
+      axis: [1, 0, 0]
+      channel: 1
+      angle_range: [0, 120]  # Knee only bends one way
+      initial_angle: 0
+      
+    - id: "ankle_right"
+      type: "sg90"
+      link: "foot_right"
+      axis: [1, 0, 0]
+      channel: 2
+      angle_range: [-30, 45]
+      initial_angle: 0
+      
+    # Left leg
+    - id: "hip_left"
+      type: "mg996r"
+      link: "thigh_left"
+      axis: [1, 0, 0]
+      channel: 3
+      angle_range: [-45, 45]
+      initial_angle: 0
+      
+    - id: "knee_left"
+      type: "mg996r"
+      link: "shin_left"
+      axis: [1, 0, 0]
+      channel: 4
+      angle_range: [0, 120]
+      initial_angle: 0
+      
+    - id: "ankle_left"
+      type: "sg90"
+      link: "foot_left"
+      axis: [1, 0, 0]
+      channel: 5
+      angle_range: [-30, 45]
+      initial_angle: 0
+  
+  # ─────────────────────────────────────────────────────────────────
+  # SENSORS
+  # ─────────────────────────────────────────────────────────────────
+  
+  sensors:
+    - id: "imu"
+      type: "mpu6050"
+      link: "pelvis"  # Attached to which body
+      position: [0, 0, 0]  # Position on body
+      orientation: [0, 0, 0]  # Euler angles
+      
+    - id: "foot_force_right"
+      type: "fsr402"
+      link: "foot_right"
+      position: [0, 0, -0.01]  # Bottom of foot
+      pin: "adc_0"
+      
+    - id: "foot_force_left"
+      type: "fsr402"
+      link: "foot_left"
+      position: [0, 0, -0.01]
+      pin: "adc_1"
+
+# ═══════════════════════════════════════════════════════════════════
+# HARDWARE MAPPING (for real robot deployment)
+# ═══════════════════════════════════════════════════════════════════
+
+hardware:
+  controller: "raspberry_pi_pico"
+  
+  servo_driver:
+    type: "pca9685"
+    i2c_address: 0x40
+    frequency_hz: 50
+    
+  i2c_bus:
+    sda_pin: 0
+    scl_pin: 1
+    frequency_hz: 400000
+    
+  adc_pins:
+    adc_0: 26
+    adc_1: 27
+    adc_2: 28

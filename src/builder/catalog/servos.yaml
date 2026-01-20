@@ -1,0 +1,161 @@
+# Servo Component Catalog
+# Defines specifications for common hobby servos used in robotics
+# Each servo type includes physical properties for accurate MuJoCo simulation
+
+servos:
+  # ─────────────────────────────────────────────────────────────────
+  # MICRO SERVOS (Light Duty)
+  # ─────────────────────────────────────────────────────────────────
+  
+  sg90:
+    name: "SG90 Micro Servo"
+    description: "Common micro servo, good for small robots and fingers"
+    torque_kg_cm: 1.8
+    speed_sec_60deg: 0.1
+    angle_range: [-90, 90]  # degrees from center
+    voltage: [4.8, 6.0]
+    mass_g: 9
+    dimensions_mm: [22.2, 11.8, 22.7]  # L x W x H
+    gear_type: "plastic"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    
+  mg90s:
+    name: "MG90S Metal Gear Micro Servo"
+    description: "Metal gear version of SG90, more durable"
+    torque_kg_cm: 2.2
+    speed_sec_60deg: 0.1
+    angle_range: [-90, 90]
+    voltage: [4.8, 6.0]
+    mass_g: 13.4
+    dimensions_mm: [22.5, 12.0, 35.5]
+    gear_type: "metal"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    
+  # ─────────────────────────────────────────────────────────────────
+  # STANDARD SERVOS (Medium Duty)
+  # ─────────────────────────────────────────────────────────────────
+    
+  mg996r:
+    name: "MG996R Standard Servo"
+    description: "Popular standard servo for robot joints"
+    torque_kg_cm: 13.0
+    speed_sec_60deg: 0.17
+    angle_range: [-90, 90]
+    voltage: [4.8, 7.2]
+    mass_g: 55
+    dimensions_mm: [40.7, 19.7, 42.9]
+    gear_type: "metal"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    
+  mg995:
+    name: "MG995 Standard Servo"
+    description: "Similar to MG996R, slightly different specs"
+    torque_kg_cm: 11.0
+    speed_sec_60deg: 0.16
+    angle_range: [-90, 90]
+    voltage: [4.8, 7.2]
+    mass_g: 55
+    dimensions_mm: [40.7, 19.7, 42.9]
+    gear_type: "metal"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+
+  # ─────────────────────────────────────────────────────────────────
+  # HIGH TORQUE SERVOS (Heavy Duty)
+  # ─────────────────────────────────────────────────────────────────
+    
+  ds3218:
+    name: "DS3218 High Torque Servo"
+    description: "Waterproof, high torque digital servo"
+    torque_kg_cm: 20.0
+    speed_sec_60deg: 0.16
+    angle_range: [-135, 135]  # 270 degree range
+    voltage: [4.8, 6.8]
+    mass_g: 60
+    dimensions_mm: [40.0, 20.0, 40.5]
+    gear_type: "metal"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    waterproof: true
+    
+  ds3235:
+    name: "DS3235 Coreless High Torque Servo"
+    description: "35kg torque, coreless motor for smooth motion"
+    torque_kg_cm: 35.0
+    speed_sec_60deg: 0.11
+    angle_range: [-135, 135]
+    voltage: [6.0, 7.4]
+    mass_g: 80
+    dimensions_mm: [40.0, 20.0, 40.5]
+    gear_type: "metal"
+    motor_type: "coreless"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    
+  jx_pdi_6221mg:
+    name: "JX PDI-6221MG Digital Servo"
+    description: "High precision digital servo with metal gears"
+    torque_kg_cm: 20.0
+    speed_sec_60deg: 0.16
+    angle_range: [-90, 90]
+    voltage: [4.8, 6.0]
+    mass_g: 62
+    dimensions_mm: [40.5, 20.0, 38.0]
+    gear_type: "metal"
+    control: "pwm"
+    pwm_range_us: [500, 2500]
+    
+  # ─────────────────────────────────────────────────────────────────
+  # CONTINUOUS ROTATION SERVOS
+  # ─────────────────────────────────────────────────────────────────
+    
+  fs90r:
+    name: "FS90R Continuous Rotation Servo"
+    description: "Micro continuous rotation servo for wheels"
+    torque_kg_cm: 1.5
+    speed_rpm: 100
+    angle_range: null  # Continuous
+    voltage: [4.8, 6.0]
+    mass_g: 9
+    dimensions_mm: [22.2, 11.8, 22.7]
+    gear_type: "plastic"
+    control: "pwm"
+    pwm_range_us: [1000, 2000]  # 1500 = stop
+    continuous: true
+    
+  ds04_nfc:
+    name: "DS04-NFC Continuous Rotation Servo"
+    description: "Standard size continuous rotation servo"
+    torque_kg_cm: 5.5
+    speed_rpm: 50
+    angle_range: null
+    voltage: [4.8, 6.0]
+    mass_g: 38
+    dimensions_mm: [40.8, 20.1, 39.5]
+    gear_type: "plastic"
+    control: "pwm"
+    pwm_range_us: [1000, 2000]
+    continuous: true
+
+# ═══════════════════════════════════════════════════════════════════
+# SIMULATION PARAMETERS
+# These are used to configure MuJoCo actuator simulation
+# ═══════════════════════════════════════════════════════════════════
+
+simulation_defaults:
+  # PD control gains (position control)
+  kp: 50.0        # Position gain
+  kd: 5.0         # Damping gain
+  
+  # Actuator dynamics
+  armature: 0.01  # Rotor inertia
+  damping: 0.1    # Joint damping
+  
+  # Control range
+  ctrlrange: [-1.0, 1.0]  # Normalized control input
+  
+  # Gear ratio (torque scaling)
+  gear: 1.0
